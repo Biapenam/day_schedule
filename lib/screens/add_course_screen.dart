@@ -294,7 +294,7 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
     );
   }
 
-  // ── 双栏 / 单栏共享的 section ─────────────────────────────
+  // ── 双栏和单栏共享的内容区块 ─────────────────────────────────
   Widget _sectionBasicInfo() {
     return _IntroGate(
       child: _buildSection('基本信息', [
@@ -376,7 +376,7 @@ class _AddCourseScreenState extends State<AddCourseScreen> {
     const days = ['一', '二', '三', '四', '五', '六', '日'];
     return LayoutBuilder(
       builder: (context, constraints) {
-        // Wrap on narrow screens instead of shrinking seven targets below 48 dp.
+        // 窄屏时让七个选项换行，确保每个选项的触控区域至少为 48 dp。
         final columns = constraints.maxWidth < 7 * 52 ? 4 : 7;
         return Wrap(
           spacing: 4,
@@ -631,7 +631,7 @@ class _QuickChip extends StatelessWidget {
 }
 
 /// 一次性入场动画门：动画只在首次挂载时播放一次，
-/// 避免父级 setState 重建时 section 反复重放入场动画造成闪烁。
+/// 避免父组件调用 setState 重建时，区块反复播放入场动画而闪烁。
 class _IntroGate extends StatefulWidget {
   final Widget child;
   final Duration delay;

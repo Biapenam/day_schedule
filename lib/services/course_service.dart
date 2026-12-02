@@ -10,7 +10,7 @@ class CourseService {
   static const _schedulesBackupKey = 'schedules_backup';
   static const _activeScheduleIdKey = 'active_schedule_id';
 
-  // 旧的全局 key（用于一次性迁移）
+  // 旧版全局存储键，用于一次性迁移。
   static const _legacyCoursesKey = 'courses';
   static const _legacySemesterStartKey = 'semester_start';
   static const _legacyTotalWeeksKey = 'total_weeks';
@@ -20,10 +20,10 @@ class CourseService {
 
   static const _uuid = Uuid();
   // 写队列：串行化本实例的写入操作，避免交错写导致的数据竞争。
-  // 注意不能是 static：跨 testWidgets 的 FakeAsync 区域会残留未完成的
+  // 写队列必须属于当前实例。跨 testWidgets 的 FakeAsync 区域会残留未完成的
   // Future 链，导致后续测试的写操作永远等待。
   Future<void> _writeQueue = Future<void>.value();
-  // 迁移单飞：正在进行的迁移 Future（完成后保持已完成的 Future）
+  // 保存迁移任务的 Future，供并发调用共用。迁移结束后继续保留已完成的 Future。
   Future<void>? _migrating;
 
   Future<T> _serializeWrite<T>(Future<T> Function() operation) {
@@ -55,8 +55,8 @@ class CourseService {
 
   // ─── 迁移与初始化 ──────────────────────────────────────────
 
-  /// 确保数据已迁移到多课表结构。App 启动时调用一次即可。
-  /// 单飞（single-flight）：并发调用共享同一个迁移 Future，避免重复迁移。
+  /// 确保数据已迁移到多课表结构。应用启动时调用一次即可。
+  /// 并发调用共享同一个迁移 Future，避免重复迁移。
   Future<void> ensureMigrated() => _migrating ??= _doMigrate();
 
   Future<void> _doMigrate() async {
@@ -103,7 +103,7 @@ class CourseService {
     await prefs.setString(_schedulesKey, jsonEncode([schedule.toJson()]));
     await prefs.setString(_activeScheduleIdKey, id);
 
-    // 迁移课程到 schedule 专属 key
+    // 将课程数据迁移到该课表专用的存储键。
     if (rawCourses != null) {
       try {
         final decoded = jsonDecode(rawCourses);
@@ -121,7 +121,7 @@ class CourseService {
       } catch (_) {}
     }
 
-    // 清理旧的全局 key
+    // 清理旧版全局存储键。
     await prefs.remove(_legacyCoursesKey);
     await prefs.remove(_legacySemesterStartKey);
     await prefs.remove(_legacyTotalWeeksKey);
@@ -192,14 +192,14 @@ class CourseService {
       return storedId;
     }
 
-    // 修复缺失或失效的 active id，避免界面回退到第一张课表但课程仍按
-    // 无效 id 读取为空。
+    // 修复缺失或失效的当前课表标识符，避免界面切回第一张课表后，
+    // 仍按无效标识符读取课程而显示为空。
     final fallbackId = schedules.first.id;
     await prefs.setString(_activeScheduleIdKey, fallbackId);
     return fallbackId;
   }
 
-  /// 获取当前激活的课表。若 active id 失效则回退到第一个。
+  /// 获取当前选中的课表。当前课表标识符失效时，使用第一张课表。
   Future<Schedule?> getActiveSchedule() async {
     final schedules = await loadSchedules();
     if (schedules.isEmpty) return null;
@@ -277,7 +277,7 @@ class CourseService {
     });
   }
 
-  // ─── 课程 CRUD（作用于当前激活课表） ───────────────────────
+  // ─── 当前课表的课程新增、查询、编辑和删除 ───────────────────────
 
   Future<List<Course>> loadCourses() async {
     final id = await getActiveScheduleId();
@@ -487,7 +487,7 @@ class CourseService {
 
   // ─── 工具方法 ─────────────────────────────────────────────
 
-  /// 计算当前周（真实值，不 clamp）。
+  /// 计算实际周次，保留超出学期范围的数值。
   /// 返回值可能 < 1（学期未开始）或 > totalWeeks（学期已结束），
   /// 调用方需自行判断是否在学期范围内。
   int currentWeek(DateTime semesterStart, {DateTime? now}) {

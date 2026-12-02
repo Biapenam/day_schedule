@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'app_colors.dart';
 
-/// Material 3 modal surface with a shared drag handle and constrained width.
+/// Material 3 模态底部面板，统一显示拖动手柄并限制宽度。
 ///
 /// 需要键盘避让时，请在 [builder] 返回的内容外包一层
 /// `Padding(padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom))`

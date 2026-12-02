@@ -10,6 +10,8 @@ const double _cellHeight = 68.0;
 const double _denseCellHeight = 84.0;
 const double _minimumCompactCellHeight = 52.0;
 const double _sectionLabelWidth = 44.0;
+const double _courseCardInset = 2.0;
+const double _denseCourseCardInset = 1.0;
 
 class ScheduleGrid extends StatefulWidget {
   final List<Course> courses;
@@ -48,6 +50,23 @@ class ScheduleGrid extends StatefulWidget {
 }
 
 class _ScheduleGridState extends State<ScheduleGrid> {
+  @override
+  void initState() {
+    super.initState();
+    PaintingBinding.instance.systemFonts.addListener(_onFontsChanged);
+  }
+
+  @override
+  void dispose() {
+    PaintingBinding.instance.systemFonts.removeListener(_onFontsChanged);
+    super.dispose();
+  }
+
+  void _onFontsChanged() {
+    // 网页端可能在首次布局后才加载中文备用字体，字体变化时重新测量。
+    setState(() {});
+  }
+
   String _getStartTime(int section) =>
       Schedule.sectionStartTimeAt(widget.sectionStartTimes, section);
 
@@ -106,7 +125,7 @@ class _ScheduleGridState extends State<ScheduleGrid> {
     final visibleDays = _getVisibleDays();
     final allList = widget.allCourses ?? widget.courses;
 
-    // 本页课程已按周分组，只需校验周次，避免每次 build 重扫全部课程。
+    // 本页课程已按周分组，只需校验周次，避免每次构建时重扫全部课程。
     final currentWeekCourses = widget.courses
         .where((c) => c.weeks.contains(widget.weekNumber))
         .toList();
@@ -200,37 +219,69 @@ class _ScheduleGridState extends State<ScheduleGrid> {
         final scaledText = math.max(1.0, textScale);
         final preferredCellHeight =
             (denseSevenDays ? _denseCellHeight : _cellHeight) * scaledText;
-        // 以约 360×840dp 的 9:21 手机为基准，目标容纳 11 节并保留 52dp
-        // 最小行高；屏幕较矮或字号较大时，由滚动承接超出内容。
-        final fittedCellHeight =
-            math.max(0.0, constraints.maxHeight - 49) /
-            math.max(1, widget.dailySections);
-        final cellHeight = compact
-            ? math.max(
-                _minimumCompactCellHeight * scaledText,
-                math.min(preferredCellHeight, fittedCellHeight),
-              )
-            : denseSevenDays
-            ? preferredCellHeight
-            : _cellHeight;
-        // 目标单列最大宽度（px）。课程块内部已按列宽自适应字号。
+        // 目标单列最大宽度为 180 逻辑像素。
         const targetMaxDayWidth = 180.0;
         final gridWidth = dayWidth > targetMaxDayWidth
             ? labelWidth + visibleDays * targetMaxDayWidth
             : constraints.maxWidth;
+        final horizontalMargin = MediaQuery.sizeOf(context).width < 600
+            ? 0.0
+            : 4.0;
+        final border = Border.all(
+          color: context.colors.borderLight.withValues(alpha: 0.65),
+        );
+        final cardInset = denseSevenDays
+            ? _denseCourseCardInset
+            : _courseCardInset;
+
+        var cellHeight = denseSevenDays ? preferredCellHeight : _cellHeight;
+        if (compact) {
+          // 以约 360×840 逻辑像素的 9:21 手机容纳 11 节为目标。
+          // 保留 52 逻辑像素的最小行高，屏幕放不下时仍可滚动。
+          final fittedCellHeight =
+              math.max(0.0, constraints.maxHeight - 49) /
+              math.max(1, widget.dailySections);
+          cellHeight = fittedCellHeight.clamp(
+            _minimumCompactCellHeight * scaledText,
+            preferredCellHeight,
+          );
+
+          // 为本周跨节课程的标题、地点和教师留足空间，行高最多增至首选值。
+          if (cellHeight < preferredCellHeight) {
+            final cardWidth =
+                (gridWidth -
+                        horizontalMargin * 2 -
+                        border.dimensions.horizontal -
+                        labelWidth) /
+                    visibleDays -
+                cardInset * 2;
+            late final cardText = _CourseCardText(
+              context,
+              cardWidth,
+              denseSevenDays,
+            );
+            for (final course in currentWeekCourses) {
+              final sections = course.endSection - course.startSection + 1;
+              if (sections < 2) continue;
+              final requiredHeight =
+                  (cardText.fullHeight(course) + cardInset * 2) / sections;
+              cellHeight = math.max(cellHeight, requiredHeight.ceilToDouble());
+              if (cellHeight >= preferredCellHeight) {
+                cellHeight = preferredCellHeight;
+                break;
+              }
+            }
+          }
+        }
 
         return Center(
           child: SizedBox(
             width: gridWidth,
             child: Container(
-              margin: EdgeInsets.symmetric(
-                horizontal: MediaQuery.sizeOf(context).width < 600 ? 0 : 4,
-              ),
+              margin: EdgeInsets.symmetric(horizontal: horizontalMargin),
               decoration: BoxDecoration(
                 color: context.colors.surface,
-                border: Border.all(
-                  color: context.colors.borderLight.withValues(alpha: 0.65),
-                ),
+                border: border,
                 borderRadius: BorderRadius.circular(20),
               ),
               child: ClipRRect(
@@ -246,9 +297,7 @@ class _ScheduleGridState extends State<ScheduleGrid> {
                     ),
                     Expanded(
                       child: SingleChildScrollView(
-                        padding: EdgeInsets.only(
-                          bottom: compact ? 0 : 12,
-                        ),
+                        padding: EdgeInsets.only(bottom: compact ? 0 : 12),
                         child: _buildBody(
                           todayWeekday,
                           visibleDays,
@@ -445,6 +494,7 @@ class _ScheduleGridState extends State<ScheduleGrid> {
   ) {
     final isToday = widget.isCurrentWeek && day == todayWeekday;
     final isWeekend = day >= 6;
+    final cardInset = denseSevenDays ? _denseCourseCardInset : _courseCardInset;
     return SizedBox(
       height: totalHeight,
       child: Stack(
@@ -478,14 +528,12 @@ class _ScheduleGridState extends State<ScheduleGrid> {
           // 非本周课程（空位虚化/变淡显示）
           for (final course in dayOtherCourses)
             Positioned(
-              top:
-                  (course.startSection - 1) * cellHeight +
-                  (denseSevenDays ? 1 : 2),
-              left: denseSevenDays ? 1 : 2,
-              right: denseSevenDays ? 1 : 2,
+              top: (course.startSection - 1) * cellHeight + cardInset,
+              left: cardInset,
+              right: cardInset,
               height:
                   (course.endSection - course.startSection + 1) * cellHeight -
-                  (denseSevenDays ? 2 : 4),
+                  cardInset * 2,
               child: RepaintBoundary(
                 child: _CourseBlock(
                   course: course,
@@ -498,14 +546,12 @@ class _ScheduleGridState extends State<ScheduleGrid> {
           // 本周正式课程（绝对定位）
           for (final course in dayCourses)
             Positioned(
-              top:
-                  (course.startSection - 1) * cellHeight +
-                  (denseSevenDays ? 1 : 2),
-              left: denseSevenDays ? 1 : 2,
-              right: denseSevenDays ? 1 : 2,
+              top: (course.startSection - 1) * cellHeight + cardInset,
+              left: cardInset,
+              right: cardInset,
               height:
                   (course.endSection - course.startSection + 1) * cellHeight -
-                  (denseSevenDays ? 2 : 4),
+                  cardInset * 2,
               child: RepaintBoundary(
                 child: _CourseBlock(
                   course: course,
@@ -559,189 +605,207 @@ class _CourseBlock extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           onTap: onTap,
-          child: ListenableBuilder(
-            // Flutter Web may load a Chinese fallback font after the first
-            // layout. Re-measure when font metrics change, just as Text does.
-            listenable: PaintingBinding.instance.systemFonts,
-            builder: (context, _) => LayoutBuilder(
-              builder: (context, constraints) {
-                final compact = constraints.maxWidth < 65;
-                final narrow = constraints.maxWidth < 96;
-                final padding = dense
-                    ? 3.0
-                    : compact
-                    ? 5.0
-                    : narrow
-                    ? 6.0
-                    : 9.0;
-                final markerGap = dense ? 3.0 : 5.0;
-                final textWidth = math.max(
-                  1.0,
-                  constraints.maxWidth - padding * 2,
-                );
-                final availableHeight = math.max(
-                  0.0,
-                  constraints.maxHeight - padding * 2 - 3 - markerGap - 1,
-                );
-                final name =
-                    '${course.name}${isNonCurrentWeek ? ' (非本周)' : ''}';
-                final baseStyle = DefaultTextStyle.of(context).style;
-                final nameStyle = baseStyle.copyWith(
-                  fontSize: dense
-                      ? 10.5
-                      : compact
-                      ? 11
-                      : narrow
-                      ? 12
-                      : 13,
-                  fontWeight: FontWeight.w600,
-                  color: foreground,
-                  height: dense ? 1.2 : 1.3,
-                  letterSpacing: 0,
-                );
-                final infoStyle = baseStyle.copyWith(
-                  fontSize: compact ? 9 : (narrow ? 10 : 11),
-                  height: dense ? 1.25 : 1.3,
-                  color: foreground,
-                  letterSpacing: 0,
-                );
-                final weekStyle = infoStyle.copyWith(
-                  fontSize: compact ? 8 : 10,
-                );
-                final teacherStyle = infoStyle.copyWith(
-                  fontSize: dense ? 9 : 10,
-                );
-                final weekLabel = isNonCurrentWeek
-                    ? '[${Course.formatWeeksSummary(course.weeks)}]'
-                    : '';
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final cardText = _CourseCardText(
+                context,
+                constraints.maxWidth,
+                dense,
+              );
+              final availableHeight = math.max(
+                0.0,
+                constraints.maxHeight - cardText.verticalOverhead,
+              );
+              final name = '${course.name}${isNonCurrentWeek ? ' (非本周)' : ''}';
+              final weekLabel = isNonCurrentWeek
+                  ? '[${Course.formatWeeksSummary(course.weeks)}]'
+                  : '';
 
-                // 只测量实际会绘制的文本：普通课程不测周次，标题放不下时
-                // 也不再测量地点和教师。
-                final textDirection = Directionality.of(context);
-                final textScaler = MediaQuery.textScalerOf(context);
-                _TextMetrics measure(String text, TextStyle style) =>
-                    _TextMetrics.measure(
-                      text,
-                      style,
-                      textDirection: textDirection,
-                      textScaler: textScaler,
-                      maxWidth: textWidth,
-                    );
-
-                final nameMetrics = measure(name, nameStyle);
-                final weekMetrics = isNonCurrentWeek
-                    ? measure(weekLabel, weekStyle)
-                    : null;
-                final showWeeks =
-                    weekMetrics != null &&
-                    availableHeight >=
-                        nameMetrics.heightFor(1) + 3 + weekMetrics.heightFor(1);
-                final weekHeight = showWeeks
-                    ? weekMetrics.heightFor(1) + 3
-                    : 0.0;
-                final nameBudget = availableHeight - weekHeight;
-                final nameLines = math.max(1, nameMetrics.fitLines(nameBudget));
-                final nameFits = nameLines >= nameMetrics.lineCount;
-                var remaining = nameBudget - nameMetrics.heightFor(nameLines);
-                final showMetadata =
-                    nameFits &&
-                    (!compact || course.endSection > course.startSection);
-                final locationMetrics =
-                    showMetadata && course.location.isNotEmpty
-                    ? measure(course.location, infoStyle)
-                    : null;
-                final teacherMetrics = showMetadata && course.teacher.isNotEmpty
-                    ? measure(course.teacher, teacherStyle)
-                    : null;
-                // Reserve a line for the teacher when possible, then allow the
-                // location to wrap. Course names retain the first claim on space.
-                final teacherReserve =
-                    teacherMetrics != null &&
-                        remaining >= teacherMetrics.heightFor(1) + 3
-                    ? teacherMetrics.heightFor(1) + 3
-                    : 0.0;
-                final locationGap = dense ? 4.0 : 5.0;
-                var locationLines = 0;
-                if (locationMetrics != null) {
+              // 只测量实际会绘制的文本。普通课程不测周次，标题放不下时
+              // 也不再测量地点和教师。
+              final nameMetrics = cardText.measure(name, cardText.nameStyle);
+              final weekMetrics = isNonCurrentWeek
+                  ? cardText.measure(weekLabel, cardText.weekStyle)
+                  : null;
+              final showWeeks =
+                  weekMetrics != null &&
+                  availableHeight >=
+                      nameMetrics.heightFor(1) +
+                          _courseMetadataGap +
+                          weekMetrics.heightFor(1);
+              final weekHeight = showWeeks
+                  ? weekMetrics.heightFor(1) + _courseMetadataGap
+                  : 0.0;
+              final nameBudget = availableHeight - weekHeight;
+              final nameLines = math.max(1, nameMetrics.fitLines(nameBudget));
+              final nameFits = nameLines >= nameMetrics.lineCount;
+              var remaining = nameBudget - nameMetrics.heightFor(nameLines);
+              final showMetadata =
+                  nameFits &&
+                  (!cardText.compact ||
+                      course.endSection > course.startSection);
+              final locationMetrics = showMetadata && course.location.isNotEmpty
+                  ? cardText.measure(course.location, cardText.infoStyle)
+                  : null;
+              final teacherMetrics = showMetadata && course.teacher.isNotEmpty
+                  ? cardText.measure(course.teacher, cardText.teacherStyle)
+                  : null;
+              // 空间允许时先为教师姓名留一行，再让上课地点换行。
+              // 课程名称始终优先分配空间。
+              final teacherReserve =
+                  teacherMetrics != null &&
+                      remaining >=
+                          teacherMetrics.heightFor(1) + _courseMetadataGap
+                  ? teacherMetrics.heightFor(1) + _courseMetadataGap
+                  : 0.0;
+              final locationGap = cardText.locationGap;
+              var locationLines = 0;
+              if (locationMetrics != null) {
+                locationLines = locationMetrics.fitLines(
+                  remaining - locationGap - teacherReserve,
+                );
+                // 如果给教师姓名留出一行会让上课地点完全消失，
+                // 就优先显示上课地点。
+                if (locationLines == 0) {
                   locationLines = locationMetrics.fitLines(
-                    remaining - locationGap - teacherReserve,
+                    remaining - locationGap,
                   );
-                  // If reserving the teacher hides the location entirely, the
-                  // classroom takes priority.
-                  if (locationLines == 0) {
-                    locationLines = locationMetrics.fitLines(
-                      remaining - locationGap,
-                    );
-                  }
                 }
-                if (locationLines > 0) {
-                  remaining -=
-                      locationGap + locationMetrics!.heightFor(locationLines);
-                }
-                final teacherLines =
-                    teacherMetrics?.fitLines(remaining - 3) ?? 0;
+              }
+              if (locationLines > 0) {
+                remaining -=
+                    locationGap + locationMetrics!.heightFor(locationLines);
+              }
+              final teacherLines =
+                  teacherMetrics?.fitLines(remaining - _courseMetadataGap) ?? 0;
 
-                return Padding(
-                  padding: EdgeInsets.all(padding),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 18,
-                        height: 3,
-                        decoration: BoxDecoration(
-                          color: isNonCurrentWeek
-                              ? context.colors.textSecondary
-                              : colors.primary,
-                          borderRadius: BorderRadius.circular(2),
-                        ),
+              return Padding(
+                padding: EdgeInsets.all(cardText.padding),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 18,
+                      height: _courseMarkerHeight,
+                      decoration: BoxDecoration(
+                        color: isNonCurrentWeek
+                            ? context.colors.textSecondary
+                            : colors.primary,
+                        borderRadius: BorderRadius.circular(2),
                       ),
-                      SizedBox(height: markerGap),
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: nameLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: nameStyle,
-                        ),
+                    ),
+                    SizedBox(height: cardText.markerGap),
+                    Flexible(
+                      child: Text(
+                        name,
+                        maxLines: nameLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: cardText.nameStyle.copyWith(color: foreground),
                       ),
-                      if (showWeeks) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          weekLabel,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: weekStyle,
-                        ),
-                      ],
-                      if (locationLines > 0) ...[
-                        SizedBox(height: locationGap),
-                        Text(
-                          course.location,
-                          maxLines: locationLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: infoStyle,
-                        ),
-                      ],
-                      if (teacherLines > 0) ...[
-                        const SizedBox(height: 3),
-                        Text(
-                          course.teacher,
-                          maxLines: teacherLines,
-                          overflow: TextOverflow.ellipsis,
-                          style: teacherStyle,
-                        ),
-                      ],
+                    ),
+                    if (showWeeks) ...[
+                      const SizedBox(height: _courseMetadataGap),
+                      Text(
+                        weekLabel,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: cardText.weekStyle.copyWith(color: foreground),
+                      ),
                     ],
-                  ),
-                );
-              },
-            ),
+                    if (locationLines > 0) ...[
+                      SizedBox(height: locationGap),
+                      Text(
+                        course.location,
+                        maxLines: locationLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: cardText.infoStyle.copyWith(color: foreground),
+                      ),
+                    ],
+                    if (teacherLines > 0) ...[
+                      const SizedBox(height: _courseMetadataGap),
+                      Text(
+                        course.teacher,
+                        maxLines: teacherLines,
+                        overflow: TextOverflow.ellipsis,
+                        style: cardText.teacherStyle.copyWith(
+                          color: foreground,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              );
+            },
           ),
         ),
       ),
     );
   }
+}
+
+const double _courseMarkerHeight = 3;
+const double _courseMetadataGap = 3;
+
+/// 课表估算行高和课程卡片绘制时使用相同的文字样式及间距。
+class _CourseCardText {
+  _CourseCardText(BuildContext context, double width, this.dense)
+    : compact = width < 65,
+      narrow = width < 96,
+      cardWidth = width,
+      textDirection = Directionality.of(context),
+      textScaler = MediaQuery.textScalerOf(context),
+      baseStyle = Theme.of(context).textTheme.bodyMedium!;
+
+  final bool dense;
+  final bool compact;
+  final bool narrow;
+  final double cardWidth;
+  final TextDirection textDirection;
+  final TextScaler textScaler;
+  final TextStyle baseStyle;
+
+  double get padding => dense ? 3 : (compact ? 5 : (narrow ? 6 : 9));
+  double get markerGap => dense ? 3 : 5;
+  double get locationGap => dense ? 4 : 5;
+  double get verticalOverhead =>
+      padding * 2 + _courseMarkerHeight + markerGap + 1;
+
+  late final TextStyle nameStyle = baseStyle.copyWith(
+    fontSize: dense ? 10.5 : (compact ? 11 : (narrow ? 12 : 13)),
+    fontWeight: FontWeight.w600,
+    height: dense ? 1.2 : 1.3,
+    letterSpacing: 0,
+  );
+  late final TextStyle infoStyle = baseStyle.copyWith(
+    fontSize: compact ? 9 : (narrow ? 10 : 11),
+    height: dense ? 1.25 : 1.3,
+    letterSpacing: 0,
+  );
+  late final TextStyle weekStyle = infoStyle.copyWith(
+    fontSize: compact ? 8 : 10,
+  );
+  late final TextStyle teacherStyle = infoStyle.copyWith(
+    fontSize: dense ? 9 : 10,
+  );
+
+  _TextMetrics measure(String text, TextStyle style) => _TextMetrics.measure(
+    text,
+    style,
+    textDirection: textDirection,
+    textScaler: textScaler,
+    maxWidth: math.max(1.0, cardWidth - padding * 2),
+  );
+
+  double fullHeight(Course course) =>
+      verticalOverhead +
+      measure(course.name, nameStyle).totalHeight +
+      (course.location.isNotEmpty
+          ? locationGap + measure(course.location, infoStyle).totalHeight
+          : 0) +
+      (course.teacher.isNotEmpty
+          ? _courseMetadataGap +
+                measure(course.teacher, teacherStyle).totalHeight
+          : 0);
 }
 
 /// 一次布局缓存行高，避免反复调用 computeLineMetrics 和前缀求和。

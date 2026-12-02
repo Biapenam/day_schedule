@@ -10,13 +10,13 @@ class WidgetService {
   static bool get supportsHomeWidgets =>
       !kIsWeb && defaultTargetPlatform == TargetPlatform.android;
 
-  // 必须和 AndroidManifest 中 receiver 的包名一致
+  // 必须和 AndroidManifest.xml 中广播接收器的包名一致。
   static const _widgetName = 'com.biapenam.day_schedule.ScheduleWidgetProvider';
   static const _platform = MethodChannel('day_schedule/widget');
 
   final CourseService _courseService = CourseService();
 
-  /// 初始化：设置 App Group ID（Android 上等同于包名）
+  /// 初始化应用组标识符（在 Android 上使用包名）。
   static Future<void> init() async {
     if (!supportsHomeWidgets) return;
     // Android 不需要 AppGroupId，仅 iOS 需要；这里保留调用以兼容
@@ -106,7 +106,7 @@ class WidgetService {
       // 通知 Android 刷新桌面组件
       await HomeWidget.updateWidget(qualifiedAndroidName: _widgetName);
     } catch (e) {
-      // Widget 更新失败不应影响主应用，但记录日志便于排查
+      // 小组件更新失败时记录日志，主应用继续运行。
       debugPrint('updateWidget failed: $e');
     }
   }

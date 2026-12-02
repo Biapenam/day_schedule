@@ -1,5 +1,5 @@
 //
-//  Generated file. Do not edit.
+//  此文件由 Flutter 自动生成，请勿手动编辑。
 //
 
 // clang-format off

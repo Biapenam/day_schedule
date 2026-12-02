@@ -1,5 +1,5 @@
 //
-//  Generated file. Do not edit.
+//  此文件由 Flutter 自动生成，请勿手动编辑。
 //
 
 // clang-format off
@@ -9,7 +9,7 @@
 
 #include <flutter/plugin_registry.h>
 
-// Registers Flutter plugins.
+// 注册 Flutter 插件。
 void RegisterPlugins(flutter::PluginRegistry* registry);
 
 #endif  // GENERATED_PLUGIN_REGISTRANT_

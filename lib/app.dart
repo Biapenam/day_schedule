@@ -18,7 +18,7 @@ class DayScheduleApp extends StatelessWidget {
   );
 }
 
-/// One theme for forms, navigation, dialogs and the weekly workspace.
+/// 为表单、导航、对话框和周课表提供统一主题。
 ThemeData buildScheduleTheme({Brightness brightness = Brightness.light}) {
   final dark = brightness == Brightness.dark;
   final scheme = ColorScheme.fromSeed(

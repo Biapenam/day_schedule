@@ -4,7 +4,7 @@ import java.io.FileInputStream
 plugins {
     id("com.android.application")
     id("kotlin-android")
-    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    // 先应用 Android 和 Kotlin 的 Gradle 插件，再应用 Flutter 的 Gradle 插件。
     id("dev.flutter.flutter-gradle-plugin")
 }
 

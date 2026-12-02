@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import '../utils/responsive.dart';
 
-/// Android phones stay portrait; tablets follow the system rotation setting.
+/// Android 手机保持竖屏，平板遵循系统旋转设置。
 class AdaptiveOrientation extends StatefulWidget {
   const AdaptiveOrientation({super.key, required this.child});
 
@@ -44,13 +44,13 @@ class _AdaptiveOrientationState extends State<AdaptiveOrientation>
         !display.size.isFinite ||
         display.devicePixelRatio <= 0 ||
         !display.devicePixelRatio.isFinite) {
-      // Do not lock a tablet using incomplete startup metrics. The observer
-      // retries when the display becomes ready.
+      // 启动时先等待完整的尺寸信息，再决定是否锁定方向。
+      // 显示屏信息就绪后，观察器会重新判断。
       return;
     }
 
-    // A letterboxed or split-screen app window can be smaller than the device.
-    // Use the complete display so a tablet cannot inherit a phone's lock.
+    // 分屏或带黑边的应用窗口可能小于设备屏幕。
+    // 使用整个显示屏的尺寸，避免对平板误用手机的方向锁定。
     final logicalDisplaySize = display.size / display.devicePixelRatio;
     final lockPortrait =
         logicalDisplaySize.shortestSide < Responsive.tabletBreakpoint;

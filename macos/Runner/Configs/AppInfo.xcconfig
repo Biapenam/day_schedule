@@ -1,14 +1,14 @@
-// Application-level settings for the Runner target.
+// Runner 目标的应用级设置。
 //
-// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
-// future. If not, the values below would default to using the project name when this becomes a
-// 'flutter create' template.
+// 将来可能根据 pubspec.yaml 等元数据自动生成这些设置。
+// 如果届时仍由此文件提供设置，当它作为 `flutter create` 模板使用时，
+// 下方的值将默认采用项目名称。
 
-// The application's name. By default this is also the title of the Flutter window.
+// 应用名称，默认也用作 Flutter 窗口标题。
 PRODUCT_NAME = Day Schedule
 
-// The application's bundle identifier
+// 应用的包标识符。
 PRODUCT_BUNDLE_IDENTIFIER = com.biapenam.dayschedule
 
-// The copyright displayed in application information
+// 应用信息中显示的版权声明。
 PRODUCT_COPYRIGHT = Copyright © 2026 Day Schedule contributors. All rights reserved.

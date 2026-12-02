@@ -1,4 +1,4 @@
-# Miscellaneous
+# 其他文件
 *.class
 *.log
 *.pyc
@@ -12,24 +12,24 @@
 .swiftpm/
 migrate_working_dir/
 
-# IntelliJ related
+# IntelliJ 相关文件
 *.iml
 *.ipr
 *.iws
 .idea/
 
-# The .vscode folder contains launch configuration and tasks you configure in
-# VS Code which you may wish to be included in version control. 本项目保留本机
-# 个人配置不入库，故启用忽略。
+# .vscode 目录包含在 VS Code 中设置的启动配置和任务。
+# 这些配置可以纳入版本控制，本项目将个人配置保留在本机，
+# 因此忽略此目录。
 .vscode/
 
-# Android signing keys & crash dumps
+# Android 签名密钥和崩溃转储
 *.jks
 *.keystore
 key.properties
 *.hprof
 
-# Flutter/Dart/Pub related
+# Flutter、Dart 和 Pub 相关文件
 **/doc/api/
 **/ios/Flutter/.last_build_id
 .dart_tool/
@@ -39,16 +39,16 @@ key.properties
 /build/
 /coverage/
 
-# Symbolication related
+# 符号化相关文件
 app.*.symbols
 
-# Obfuscation related
+# 混淆相关文件
 app.*.map.json
 
-# Android Studio will place build artifacts here
+# Android Studio 会将构建产物放在这些目录中
 /android/app/debug
 /android/app/profile
 /android/app/release
 
-# Standalone M3 copy retained locally after merging into the main project.
+# 合并到主项目后，本地保留的独立 Material 3 副本。
 /schedule_app_material3/

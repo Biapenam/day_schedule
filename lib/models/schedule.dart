@@ -74,7 +74,7 @@ class Schedule {
       sectionStartTimeAt(sectionStartTimes, section);
 
   /// 根据开始时间和时长计算结束时间字符串。
-  /// 跨天（超过 24:00）时 clamp 到 23:59，避免出现非法时间（如 25:30）。
+  /// 跨天（超过 24:00）时将结束时间限制为 23:59，避免出现非法时间（如 25:30）。
   static String calcEndTime(String startTime, int durationMinutes) {
     final parts = startTime.split(':');
     final h = int.parse(parts[0]);

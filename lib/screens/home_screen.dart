@@ -572,10 +572,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const SizedBox(width: 8),
           Text(
             '${now.month}/${now.day} ${_weekdays[now.weekday].replaceFirst('星期', '周')}',
-            style: TextStyle(
-              fontSize: 12,
-              color: context.colors.textSecondary,
-            ),
+            style: TextStyle(fontSize: 12, color: context.colors.textSecondary),
           ),
           const SizedBox(width: 2),
           IconButton.filledTonal(
@@ -676,7 +673,7 @@ class _HomeScreenState extends State<HomeScreen> {
       message = '「$_scheduleName」已结束，点击标题可创建新课表';
       onTap = _showScheduleManager;
     } else {
-      // notStarted
+      // 学期尚未开始。
       color = context.colors.primary;
       icon = Icons.hourglass_top_rounded;
       final s = _semesterStart!;

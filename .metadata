@@ -1,7 +1,7 @@
-# This file tracks properties of this Flutter project.
-# Used by Flutter tool to assess capabilities and perform upgrades etc.
+# 此文件记录 Flutter 项目的属性。
+# Flutter 工具使用这些信息判断项目支持的功能并执行升级。
 #
-# This file should be version controlled and should not be manually edited.
+# 此文件应纳入版本控制，由 Flutter 工具维护。
 
 version:
   revision: "00b0c91f06209d9e4a41f71b7a512d6eb3b9c694"
@@ -9,7 +9,7 @@ version:
 
 project_type: app
 
-# Tracks metadata for the flutter migrate command
+# 记录 flutter migrate 命令所用的元数据
 migration:
   platforms:
     - platform: root
@@ -19,12 +19,12 @@ migration:
       create_revision: 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
       base_revision: 00b0c91f06209d9e4a41f71b7a512d6eb3b9c694
 
-  # User provided section
+  # 用户配置
 
-  # List of Local paths (relative to this file) that should be
-  # ignored by the migrate tool.
+  # 列出迁移工具应忽略的本地路径，
+  # 路径相对于此文件。
   #
-  # Files that are not part of the templates will be ignored by default.
+  # 默认忽略模板中没有的文件。
   unmanaged_files:
     - 'lib/main.dart'
     - 'ios/Runner.xcodeproj/project.pbxproj'

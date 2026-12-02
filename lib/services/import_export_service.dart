@@ -6,8 +6,8 @@ import '../models/schedule.dart';
 
 /// 导出的课表解析结果
 class ExportData {
-  final Schedule schedule; // id 已重新生成
-  final List<Course> courses; // id 已重新生成
+  final Schedule schedule; // 已重新生成课表标识符
+  final List<Course> courses; // 已重新生成课程标识符
 
   const ExportData({required this.schedule, required this.courses});
 }
@@ -19,13 +19,13 @@ class ExportData {
 /// OS1:<payload><checksum>
 /// ```
 /// - `OS1:` 前缀用于识别与版本控制
-/// - `payload` = `base64Url(无 padding)` 编码的 `gzip(JSON)`
+/// - `payload` = `base64Url` 对 `gzip(JSON)` 的编码结果，省略末尾填充字符
 /// - `checksum` = FNV-1a 哈希的 4 位可读校验字符（Crockford 风格字符集）
 ///
 /// 特性：
 /// - 压缩后口令更短，适合复制粘贴 / 聊天发送
 /// - 校验码可在粘贴错误时立即发现，而不是导入后才报错
-/// - 导入时会为新课表 / 课程重新生成 id，避免跨设备冲突
+/// - 导入时会为新课表和课程重新生成标识符，避免跨设备冲突
 class ImportExportService {
   static const String prefix = 'OS1:';
   static const int _version = 1;
@@ -179,7 +179,7 @@ class ImportExportService {
         .toList();
   }
 
-  /// 计算 payload 的 4 位校验字符（FNV-1a 32 位）
+  /// 计算载荷的 4 位校验字符（使用 32 位 FNV-1a 哈希）。
   static String _checksum(String data) {
     final bytes = utf8.encode(data);
     var hash = 0x811c9dc5;
@@ -197,7 +197,7 @@ class ImportExportService {
     return sb.toString();
   }
 
-  /// base64 解码需要正确的 padding
+  /// Base64 解码前需要补齐填充字符。
   static String _restorePadding(String s) {
     final rem = s.length % 4;
     if (rem == 0) return s;

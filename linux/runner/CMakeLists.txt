@@ -1,25 +1,25 @@
 cmake_minimum_required(VERSION 3.13)
 project(runner LANGUAGES CXX)
 
-# Define the application target. To change its name, change BINARY_NAME in the
-# top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
-# work.
+# 定义应用构建目标。如需重命名，请修改
+# 顶层 CMakeLists.txt 中的 BINARY_NAME。
+# 直接修改这里的目标名称会导致 `flutter run` 无法运行。
 #
-# Any new source files that you add to the application should be added here.
+# 为应用新增的源文件应列在这里。
 add_executable(${BINARY_NAME}
   "main.cc"
   "my_application.cc"
   "${FLUTTER_MANAGED_DIR}/generated_plugin_registrant.cc"
 )
 
-# Apply the standard set of build settings. This can be removed for applications
-# that need different build settings.
+# 应用标准构建设置。
+# 如果应用需要不同的构建设置，可移除此调用。
 apply_standard_settings(${BINARY_NAME})
 
-# Add preprocessor definitions for the application ID.
+# 添加应用标识符对应的预处理器宏。
 add_definitions(-DAPPLICATION_ID="${APPLICATION_ID}")
 
-# Add dependency libraries. Add any application-specific dependencies here.
+# 链接依赖库。应用专用的依赖库也在这里添加。
 target_link_libraries(${BINARY_NAME} PRIVATE flutter)
 target_link_libraries(${BINARY_NAME} PRIVATE PkgConfig::GTK)
 

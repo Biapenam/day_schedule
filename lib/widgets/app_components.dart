@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../utils/app_colors.dart';
 
-/// Shared, quiet surface for both editor sections and settings groups.
+/// 为编辑区块和设置分组提供统一的简洁容器。
 class AppSectionCard extends StatelessWidget {
   const AppSectionCard({
     super.key,
@@ -54,7 +54,7 @@ class AppSectionCard extends StatelessWidget {
   );
 }
 
-/// All pickers share focus, ripple, touch targets and selected semantics.
+/// 所有选择控件采用相同的焦点行为、触摸涟漪、触控区域和选中状态的无障碍语义。
 class AppChoiceButton extends StatelessWidget {
   const AppChoiceButton({
     super.key,

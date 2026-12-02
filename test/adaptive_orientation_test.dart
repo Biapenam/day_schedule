@@ -112,7 +112,7 @@ void main() {
       ['DeviceOrientation.portraitUp'],
       <String>[],
     ]);
-    // Resizing a tablet window must not reintroduce a phone orientation lock.
+    // 调整平板窗口尺寸后，仍应遵循平板的方向设置。
     tester.view.physicalSize = const Size(720, 1280);
     await tester.pump();
     expect(orientationRequests.length, 2);
@@ -132,16 +132,14 @@ void main() {
     expect(orientationRequests, isEmpty);
   });
 
-  testWidgets(
-    'Windows does not receive Android orientation requests',
-    (tester) async {
-      display(tester, const Size(390, 844));
-      await mountPolicy(tester);
-      await tester.pump();
-      expect(orientationRequests, isEmpty);
-    },
-    variant: TargetPlatformVariant({TargetPlatform.windows}),
-  );
+  testWidgets('Windows does not receive Android orientation requests', (
+    tester,
+  ) async {
+    display(tester, const Size(390, 844));
+    await mountPolicy(tester);
+    await tester.pump();
+    expect(orientationRequests, isEmpty);
+  }, variant: TargetPlatformVariant({TargetPlatform.windows}));
 
   for (final portrait in [
     const Size(800, 1280),

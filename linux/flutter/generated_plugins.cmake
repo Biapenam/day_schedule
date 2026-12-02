@@ -1,5 +1,5 @@
 #
-# Generated file, do not edit.
+# 此文件由 Flutter 自动生成，请勿手动编辑。
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST

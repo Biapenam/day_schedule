@@ -13,7 +13,7 @@ void main() {
       final supported = defaultTargetPlatform == TargetPlatform.android;
       expect(WidgetService.supportsHomeWidgets, supported);
       if (!supported) {
-        // Unsupported platforms must not invoke an Android plugin channel.
+        // 当前平台不支持该功能时，须跳过 Android 插件通道。
         await WidgetService.init();
         await WidgetService().updateWidget();
         expect(

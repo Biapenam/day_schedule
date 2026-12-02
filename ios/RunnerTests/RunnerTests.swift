@@ -5,8 +5,8 @@ import XCTest
 class RunnerTests: XCTestCase {
 
   func testExample() {
-    // If you add code to the Runner application, consider adding tests here.
-    // See https://developer.apple.com/documentation/xctest for more information about using XCTest.
+    // 为 Runner 应用添加代码时，可在此处补充测试。
+    // XCTest 用法见 https://developer.apple.com/documentation/xctest 。
   }
 
 }

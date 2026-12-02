@@ -1,12 +1,12 @@
-# This file configures the analyzer, which statically analyzes Dart code to
-# check for errors, warnings, and lints.
+# 此文件配置 Dart 静态分析器，
+# 用于检查错误、警告和代码规范问题。
 #
-# The issues identified by the analyzer are surfaced in the UI of Dart-enabled
-# IDEs (https://dart.dev/tools#ides-and-editors). The analyzer can also be
-# invoked from the command line by running `flutter analyze`.
+# 支持 Dart 的 IDE 会在界面中显示分析结果。
+# IDE 列表见 https://dart.dev/tools#ides-and-editors 。
+# 也可以在命令行运行 `flutter analyze` 进行分析。
 
-# The following line activates a set of recommended lints for Flutter apps,
-# packages, and plugins designed to encourage good coding practices.
+# 下方的配置启用 Flutter 应用、软件包和插件的推荐规则，
+# 帮助项目遵循良好的编码实践。
 include: package:flutter_lints/flutter.yaml
 
 analyzer:
@@ -14,19 +14,19 @@ analyzer:
     - schedule_app_material3/**
 
 linter:
-  # The lint rules applied to this project can be customized in the
-  # section below to disable rules from the `package:flutter_lints/flutter.yaml`
-  # included above or to enable additional rules. A list of all available lints
-  # and their documentation is published at https://dart.dev/lints.
+  # 在下方调整本项目的代码检查规则。
+  # 可以停用上面引入的 `package:flutter_lints/flutter.yaml` 中的规则，
+  # 也可以启用其他规则。
+  # 可用规则及其文档见 https://dart.dev/lints 。
   #
-  # Instead of disabling a lint rule for the entire project in the
-  # section below, it can also be suppressed for a single line of code
-  # or a specific dart file by using the `// ignore: name_of_lint` and
-  # `// ignore_for_file: name_of_lint` syntax on the line or in the file
-  # producing the lint.
+  # 如需将规则的停用范围限制在产生提示的代码处，
+  # 可以在对应代码行添加 `// ignore: name_of_lint`，
+  # 这样只停用该行的对应检查。
+  # 在 Dart 文件中添加 `// ignore_for_file: name_of_lint`，
+  # 则停用该文件的对应检查。
   rules:
-    # avoid_print: false  # Uncomment to disable the `avoid_print` rule
-    # prefer_single_quotes: true  # Uncomment to enable the `prefer_single_quotes` rule
+    # avoid_print: false  # 取消注释以停用 `avoid_print` 规则
+    # prefer_single_quotes: true  # 取消注释以启用 `prefer_single_quotes` 规则
 
-# Additional information about this file can be found at
-# https://dart.dev/guides/language/analysis-options
+# 关于静态分析配置的更多说明，
+# 参见 https://dart.dev/guides/language/analysis-options 。

@@ -1,12 +1,12 @@
-// Microsoft Visual C++ generated resource script.
-//
 #pragma code_page(65001)
+
+// Microsoft Visual C++ 生成的资源脚本。
 #include "resource.h"
 
 #define APSTUDIO_READONLY_SYMBOLS
 /////////////////////////////////////////////////////////////////////////////
 //
-// Generated from the TEXTINCLUDE 2 resource.
+// 由编号为 2 的 TEXTINCLUDE 资源生成。
 //
 #include "winres.h"
 
@@ -14,7 +14,7 @@
 #undef APSTUDIO_READONLY_SYMBOLS
 
 /////////////////////////////////////////////////////////////////////////////
-// English (United States) resources
+// 英语（美国）资源
 
 #if !defined(AFX_RESOURCE_DLL) || defined(AFX_TARG_ENU)
 LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
@@ -22,7 +22,7 @@ LANGUAGE LANG_ENGLISH, SUBLANG_ENGLISH_US
 #ifdef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //
-// TEXTINCLUDE
+// TEXTINCLUDE 资源
 //
 
 1 TEXTINCLUDE
@@ -47,17 +47,17 @@ END
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// Icon
+// 图标
 //
 
-// Icon with lowest ID value placed first to ensure application icon
-// remains consistent on all systems.
+// 将 ID 最小的图标放在首位，
+// 使应用在各系统上显示相同的图标。
 IDI_APP_ICON            ICON                    "resources\\app_icon.ico"
 
 
 /////////////////////////////////////////////////////////////////////////////
 //
-// Version
+// 版本
 //
 
 #if defined(FLUTTER_VERSION_MAJOR) && defined(FLUTTER_VERSION_MINOR) && defined(FLUTTER_VERSION_PATCH) && defined(FLUTTER_VERSION_BUILD)
@@ -105,7 +105,7 @@ BEGIN
     END
 END
 
-#endif    // English (United States) resources
+#endif    // 英语（美国）资源
 /////////////////////////////////////////////////////////////////////////////
 
 
@@ -113,9 +113,9 @@ END
 #ifndef APSTUDIO_INVOKED
 /////////////////////////////////////////////////////////////////////////////
 //
-// Generated from the TEXTINCLUDE 3 resource.
+// 由编号为 3 的 TEXTINCLUDE 资源生成。
 //
 
 
 /////////////////////////////////////////////////////////////////////////////
-#endif    // not APSTUDIO_INVOKED
+#endif    // 未定义 APSTUDIO_INVOKED 时

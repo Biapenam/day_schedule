@@ -12,9 +12,9 @@ G_DECLARE_FINAL_TYPE(MyApplication,
 /**
  * my_application_new:
  *
- * Creates a new Flutter-based application.
+ * 创建一个基于 Flutter 的应用。
  *
- * Returns: a new #MyApplication.
+ * Returns: 新创建的 #MyApplication 实例。
  */
 MyApplication* my_application_new();
 

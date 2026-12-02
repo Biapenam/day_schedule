@@ -1,4 +1,4 @@
-// Separate, in-memory visual preview. The normal entry point stays empty.
+// 独立的界面预览入口，数据保存在内存中。正式入口保持空课表。
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -8,7 +8,7 @@ import 'services/course_service.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // The preview intentionally uses test storage so it never writes real data.
+  // 预览使用仅供测试的内存存储，避免写入真实数据。
   // ignore: invalid_use_of_visible_for_testing_member
   SharedPreferences.setMockInitialValues({});
   await initializeDateFormatting('zh_CN', null);
@@ -49,7 +49,7 @@ Future<void> main() async {
       ),
     );
   }
-  // Optional preview-only appearance override; production follows the system.
+  // 可为预览单独指定外观，正式应用采用系统设置。
   final themeMode = switch (Uri.base.queryParameters['theme']) {
     'dark' => ThemeMode.dark,
     'light' => ThemeMode.light,

@@ -1,5 +1,5 @@
-# Copy this file to android/key.properties and replace every placeholder.
-# Never commit android/key.properties or your keystore to source control.
+# 将此文件复制为 android/key.properties，并替换所有占位值。
+# 请勿将 android/key.properties 或签名密钥库提交到版本库。
 
 storePassword=replace-with-keystore-password
 keyPassword=replace-with-key-password

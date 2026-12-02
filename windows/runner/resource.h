@@ -1,10 +1,10 @@
 //{{NO_DEPENDENCIES}}
-// Microsoft Visual C++ generated include file.
-// Used by Runner.rc
+// Microsoft Visual C++ 生成的头文件。
+// 由 Runner.rc 引用。
 //
 #define IDI_APP_ICON                    101
 
-// Next default values for new objects
+// 新建对象时使用的默认编号。
 //
 #ifdef APSTUDIO_INVOKED
 #ifndef APSTUDIO_READONLY_SYMBOLS

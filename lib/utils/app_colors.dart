@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Semantic aliases keep every screen on the same Material 3 color roles.
+/// 通过统一的语义化别名，让各页面使用相同的 Material 3 颜色角色。
 extension ScheduleColors on BuildContext {
   AppPalette get colors => AppPalette(Theme.of(this).colorScheme);
 }
@@ -10,7 +10,7 @@ abstract final class AppColors {
 
   static final Map<int, ColorScheme> _courseSchemes = {};
 
-  /// fromSeed 会生成整套色板，课程块每次 build 都调用代价很高，按颜色缓存。
+  /// fromSeed 会生成整套配色方案，按颜色缓存可避免课程块每次构建时重复计算。
   static ColorScheme colorSchemeFor(int colorValue, Brightness brightness) {
     final key = colorValue * 2 + (brightness == Brightness.dark ? 1 : 0);
     final cached = _courseSchemes[key];
